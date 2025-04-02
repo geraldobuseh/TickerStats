@@ -1,7 +1,0 @@
-Flask
-yfinance
-flask-cors
-pandas
-openpyxl
-numpy
-gunicorn
