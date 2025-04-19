@@ -73,7 +73,7 @@ hr {
 }
 /* Navigation */
 #menu {
-  padding: 15px;
+  padding: 1px;
   transition: all 0.8s;
 }
 #menu.navbar-default {
@@ -83,7 +83,7 @@ hr {
 }
 #menu a.navbar-brand {
   font-family: "Raleway", sans-serif;
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   color: white;
   text-transform: uppercase;
