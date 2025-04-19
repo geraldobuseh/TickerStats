@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import "../App.css";
 import { Navigation } from "../components/navigation";
+import { NavigationOnDemo } from "../components/navigationOnDemo";
 import ThresholdToggle from "../components/threshold";
 
 const DemoPage = () => {
@@ -105,8 +106,10 @@ const DemoPage = () => {
 
   return (
     <>
-      <Navigation />
+      <NavigationOnDemo />
+      
       <div className="container" style={{ paddingTop: "100px" }}>
+      <br></br>
         <h1>📊 Bulldog Financials Comparison</h1>
 
         <div className="input-section">
@@ -214,6 +217,7 @@ const DemoPage = () => {
               </button>
             </div>
             <ThresholdToggle />
+            
           </div>
         )}
       </div>
