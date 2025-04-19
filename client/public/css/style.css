@@ -83,7 +83,7 @@ hr {
 }
 #menu a.navbar-brand {
   font-family: "Raleway", sans-serif;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   color: white;
   text-transform: uppercase;
@@ -209,7 +209,7 @@ a:focus,
   display: table;
   width: 100%;
   padding: 0;
-  background: url(../img/intro-bg.jpg) center center no-repeat;
+  background: url(../img/intro-bg-new.jpg) center center no-repeat;
   background-color: #282c4d;
   -webkit-background-size: cover;
   -moz-background-size: cover;
