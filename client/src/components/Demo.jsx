@@ -5,7 +5,7 @@ export const TryUs = () => {
     <section
       id="demo"
       className="text-center"
-      style={{ padding: "80px 0", backgroundColor: "#f9f9f9" }}
+      style={{ padding: "80px 0", backgroundColor: "#282c4d" }}
     >
       <div className="container">
         <h2>🚀 Try TickerStats Now</h2>

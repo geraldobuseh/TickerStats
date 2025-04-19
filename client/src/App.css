@@ -67,6 +67,7 @@
   display: flex;
   justify-content: center;
   gap: 10px;
+  color: black;
 }
 
 .input-section input {
@@ -89,12 +90,12 @@
 }
 
 .green-cell {
-  background-color: #e0fce0;
+  background-color: green;
   font-weight: bold;
 }
 
 .red-cell {
-  background-color: #ffe0e0;
+  background-color: red;
   font-weight: bold;
 }
 
@@ -113,4 +114,5 @@
   display: flex;
   gap: 15px;
   justify-content: center;
+  color: black;
 }
