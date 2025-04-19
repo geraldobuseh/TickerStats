@@ -448,6 +448,7 @@ header .intro-text {
 }
 #team .team-img {
   width: 240px;
+  border-radius: 10%;
 }
 #team .thumbnail {
   background: transparent;
