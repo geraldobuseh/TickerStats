@@ -112,14 +112,45 @@ const DemoPage = () => {
       <br></br>
         <h1>📊 Bulldog Financials Comparison</h1>
 
-        <div className="input-section">
-          <input
-            value={ticker}
-            onChange={(e) => setTicker(e.target.value.toUpperCase())}
-            placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
-          />
-          <button onClick={fetchMetrics}>Compare</button>
-        </div>
+        <div
+  style={{
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+    margin: '1rem 0',
+  }}
+>
+  <input
+    value={ticker}
+    onChange={e => setTicker(e.target.value.toUpperCase())}
+    placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
+    style={{
+      flex: 1,
+      padding: '1rem 1rem',
+      margin: '1rem',
+      fontSize: '2rem',
+      border: '1px solid #ccc',
+      borderRadius: '4px',
+      outline: 'none',
+      color: 'black',
+    }}
+  />
+  <button
+    onClick={fetchMetrics}
+    style={{
+      padding: '1rem 1.25rem',
+      fontSize: '2rem',
+      backgroundColor: '#667eea',
+      color: '#fff',
+      border: 'none',
+      borderRadius: '4px',
+      cursor: 'pointer',
+    }}
+  >
+    Compare
+  </button>
+</div>
+
 
         {loading && <p className="loading">Fetching data...</p>}
         {error && <p className="error">{error}</p>}
@@ -200,6 +231,15 @@ const DemoPage = () => {
 
             <div className="export-buttons">
               <button
+              style={{
+                padding: '1rem 1.25rem',
+                fontSize: '2rem',
+                backgroundColor: '#0075d0',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
                 onClick={() => {
                   window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(ticker)}`;
                 }}
@@ -207,6 +247,15 @@ const DemoPage = () => {
                 📥 Export CSV
               </button>
               <button
+              style={{
+                padding: '1rem 1.25rem',
+                fontSize: '2rem',
+                backgroundColor: '#0075d0',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
                 onClick={() => {
                   window.open(
                     `https://tickerstats-22rs.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(ticker)}`
