@@ -160,8 +160,7 @@ const DemoPage = () => {
 </div>
 {showNAWarning && (
           <div className="alert-box">
-            If ticker info is “N/A”, make sure you put in the correct ticker symbol,
-            otherwise it might not exist.
+              We couldn’t retrieve any data for that ticker. Make sure the symbol is correct.
           </div>
         )}
 
