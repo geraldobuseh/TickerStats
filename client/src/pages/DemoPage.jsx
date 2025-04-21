@@ -1,7 +1,7 @@
+// src/pages/DemoPage.jsx
 import React, { useState } from "react";
 import axios from "axios";
 import "../App.css";
-import { Navigation } from "../components/navigation";
 import { NavigationOnDemo } from "../components/navigationOnDemo";
 import ThresholdToggle from "../components/threshold";
 
@@ -11,7 +11,7 @@ const DemoPage = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showNAWarning, setShowNAWarning] = useState(false);
-  
+
   const metrics = [
     { key: "share_price", label: "Share Price" },
     { key: "market_cap_billion", label: "Market Cap (B)" },
@@ -47,25 +47,22 @@ const DemoPage = () => {
   const getCellColor = (key, value) => {
     if (!(key in thresholds) || typeof value !== "number") return "";
     const { value: threshold, type } = thresholds[key];
-    if (type === "lower") {
-      return value <= threshold ? "green-cell" : "red-cell";
-    } else {
-      return value >= threshold ? "green-cell" : "red-cell";
-    }
+    return type === "lower"
+      ? value <= threshold
+        ? "green-cell"
+        : "red-cell"
+      : value >= threshold
+      ? "green-cell"
+      : "red-cell";
   };
 
   const computeStats = (key, type) => {
-    const values = data
-      .map((d) => d[key])
-      .filter((val) => typeof val === "number");
-
+    const values = data.map((d) => d[key]).filter((v) => typeof v === "number");
     if (values.length === 0) return "N/A";
-
     const mean = values.reduce((a, b) => a + b, 0) / values.length;
     const variance =
-      values.reduce((sum, val) => sum + (val - mean) ** 2, 0) / values.length;
+      values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
     const std = Math.sqrt(variance);
-
     let result;
     switch (type) {
       case "avg":
@@ -83,11 +80,9 @@ const DemoPage = () => {
       default:
         return "N/A";
     }
-    return key === "debt_equity"
-      ? result.toFixed(2) + "%"
-      : isPercentageMetric(key)
-      ? (result * 100).toFixed(2) + "%"
-      : result.toFixed(2);
+    if (key === "debt_equity") return result.toFixed(2) + "%";
+    if (isPercentageMetric(key)) return (result * 100).toFixed(2) + "%";
+    return result.toFixed(2);
   };
 
   const fetchMetrics = async () => {
@@ -99,7 +94,6 @@ const DemoPage = () => {
       const fetched = res.data;
       setData(fetched);
       setError("");
-
       const hasNA = fetched.some((stock) =>
         metrics.some((m) => typeof stock[m.key] !== "number")
       );
@@ -115,55 +109,57 @@ const DemoPage = () => {
   return (
     <>
       <NavigationOnDemo />
-      
       <div className="container" style={{ paddingTop: "100px" }}>
-      <br></br>
         <h1>📊 Bulldog Financials Comparison</h1>
+        <br></br>
 
-        <div
-  style={{
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    margin: '1rem 0',
-  }}
->
-  <input
-    value={ticker}
-    onChange={e => setTicker(e.target.value.toUpperCase())}
-    placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
-    style={{
-      flex: 1,
-      padding: '1rem 1rem',
-      margin: '1rem',
-      fontSize: '2rem',
-      border: '1px solid #ccc',
-      borderRadius: '4px',
-      outline: 'none',
-      color: 'black',
-    }}
-  />
-  <button
-    onClick={fetchMetrics}
-    style={{
-      padding: '1rem 1.25rem',
-      fontSize: '2rem',
-      backgroundColor: '#667eea',
-      color: '#fff',
-      border: 'none',
-      borderRadius: '4px',
-      cursor: 'pointer',
-    }}
-  >
-    Compare
-  </button>
-</div>
-{showNAWarning && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            fetchMetrics();
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            margin: "1rem 0",
+          }}
+        >
+          <input
+            value={ticker}
+            onChange={(e) => setTicker(e.target.value.toUpperCase())}
+            placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
+            style={{
+              flex: 1,
+              padding: "1rem",
+              fontSize: "2rem",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+              outline: "none",
+              color: "black",
+            }}
+          />
+          <button
+            type="submit"
+            style={{
+              padding: "1rem 1.25rem",
+              fontSize: "2rem",
+              backgroundColor: "#667eea",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Compare
+          </button>
+        </form>
+
+        {showNAWarning && (
           <div className="alert-box">
-              We couldn’t retrieve any data for that ticker. Make sure the symbol is correct.
+            &#9888; It looks like we couldn't retrieve data from at least 1 stock. Please make sure all ticker symbols are correct.
           </div>
         )}
-
 
         {loading && <p className="loading">Fetching data...</p>}
         {error && <p className="error">{error}</p>}
@@ -203,83 +199,52 @@ const DemoPage = () => {
                 ))}
 
                 {/* Summary Rows */}
-                <tr>
-                  <td>
-                    <strong>Average</strong>
-                  </td>
-                  <td></td>
-                  {metrics.map((m) => (
-                    <td key={m.key}>{computeStats(m.key, "avg")}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Minimum</strong>
-                  </td>
-                  <td></td>
-                  {metrics.map((m) => (
-                    <td key={m.key}>{computeStats(m.key, "min")}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Maximum</strong>
-                  </td>
-                  <td></td>
-                  {metrics.map((m) => (
-                    <td key={m.key}>{computeStats(m.key, "max")}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <td>
-                    <strong>St. Dev</strong>
-                  </td>
-                  <td></td>
-                  {metrics.map((m) => (
-                    <td key={m.key}>{computeStats(m.key, "std")}</td>
-                  ))}
-                </tr>
+                {["avg", "min", "max", "std"].map((type) => (
+                  <tr key={type}>
+                    <td>
+                      <strong>
+                        {type === "avg"
+                          ? "Average"
+                          : type === "min"
+                          ? "Minimum"
+                          : type === "max"
+                          ? "Maximum"
+                          : "St. Dev"}
+                      </strong>
+                    </td>
+                    <td></td>
+                    {metrics.map((m) => (
+                      <td key={m.key}>{computeStats(m.key, type)}</td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
 
             <div className="export-buttons">
               <button
-              style={{
-                padding: '1rem 1.25rem',
-                fontSize: '2rem',
-                backgroundColor: '#0075d0',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}
-                onClick={() => {
-                  window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(ticker)}`;
-                }}
+                onClick={() =>
+                  (window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(
+                    ticker
+                  )}`)
+                }
               >
                 📥 Export CSV
               </button>
               <button
-              style={{
-                padding: '1rem 1.25rem',
-                fontSize: '2rem',
-                backgroundColor: '#0075d0',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}
-                onClick={() => {
+                onClick={() =>
                   window.open(
-                    `https://tickerstats-22rs.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(ticker)}`
-                  );
-                }}
+                    `https://tickerstats-22rs.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
+                      ticker
+                    )}`
+                  )
+                }
               >
                 📥 Export Excel (with formatting)
               </button>
             </div>
+
             <ThresholdToggle />
-            
           </div>
         )}
       </div>
