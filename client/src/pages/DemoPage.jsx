@@ -109,8 +109,8 @@ const DemoPage = () => {
   return (
     <>
       <NavigationOnDemo />
-      <div className="container" style={{ paddingTop: "100px" }}>
-        <h1>📊 Bulldog Financials Comparison</h1>
+      <div className="container" style={{ paddingTop: "110px" }}>
+        <h1>📊 BSIF Stock Comparison Tool</h1>
         <br></br>
 
         <form
