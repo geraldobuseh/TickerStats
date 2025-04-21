@@ -9,8 +9,6 @@ import { Services } from "./components/services";
 import { TryUs } from "./components/Demo";
 import { Team } from "./components/team";
 import { Contact } from "./components/contact";
-
-
 import "./App.css";
 
 

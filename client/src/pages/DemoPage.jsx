@@ -142,7 +142,7 @@ const DemoPage = () => {
           <button
             type="submit"
             style={{
-              padding: "1rem 1.25rem",
+              padding: "1.1rem 1.5rem",
               fontSize: "2rem",
               backgroundColor: "#667eea",
               color: "#fff",
@@ -223,6 +223,7 @@ const DemoPage = () => {
 
             <div className="export-buttons">
               <button
+                className="export-button"
                 onClick={() =>
                   (window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(
                     ticker
@@ -232,6 +233,7 @@ const DemoPage = () => {
                 📥 Export CSV
               </button>
               <button
+                className="export-button"
                 onClick={() =>
                   window.open(
                     `https://tickerstats-22rs.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
