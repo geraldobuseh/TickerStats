@@ -10,22 +10,8 @@ const DemoPage = () => {
   const [data, setData] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const fetchMetrics = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get(
-        `https://tickerstats-22rs.onrender.com/api/metrics?ticker=${ticker}`
-      );
-      setData(res.data);
-      setError("");
-    } catch (err) {
-      setError("Invalid ticker or server error.");
-      setData([]);
-    }
-    setLoading(false);
-  };
-
+  const [showNAWarning, setShowNAWarning] = useState(false);
+  
   const metrics = [
     { key: "share_price", label: "Share Price" },
     { key: "market_cap_billion", label: "Market Cap (B)" },
@@ -104,6 +90,28 @@ const DemoPage = () => {
       : result.toFixed(2);
   };
 
+  const fetchMetrics = async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get(
+        `https://tickerstats-22rs.onrender.com/api/metrics?ticker=${ticker}`
+      );
+      const fetched = res.data;
+      setData(fetched);
+      setError("");
+
+      const hasNA = fetched.some((stock) =>
+        metrics.some((m) => typeof stock[m.key] !== "number")
+      );
+      setShowNAWarning(hasNA);
+    } catch (err) {
+      setError("Invalid ticker or server error.");
+      setData([]);
+      setShowNAWarning(false);
+    }
+    setLoading(false);
+  };
+
   return (
     <>
       <NavigationOnDemo />
@@ -150,6 +158,12 @@ const DemoPage = () => {
     Compare
   </button>
 </div>
+{showNAWarning && (
+          <div className="alert-box">
+            If ticker info is “N/A”, make sure you put in the correct ticker symbol,
+            otherwise it might not exist.
+          </div>
+        )}
 
 
         {loading && <p className="loading">Fetching data...</p>}

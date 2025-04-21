@@ -43,7 +43,7 @@ export const NavigationOnDemo = (props) => {
               </a>
             </li>
             <li>
-              <a href="/demo" target = "_blank" rel="noopener noreferrer">
+              <a href="/demo" rel="noopener noreferrer">
                 Try Now
               </a>
             </li>
