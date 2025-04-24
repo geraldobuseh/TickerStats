@@ -107,150 +107,153 @@ const DemoPage = () => {
   };
 
   return (
+    <><a
+      href="/data/TickerStats_User_Manual.pdf"
+      className="download-manual-btn"
+      download
+    >
+      📄 User Manual
+    </a>
     <>
-      <NavigationOnDemo />
-      <div className="container" style={{ paddingTop: "110px" }}>
-        <h1>📊 BSIF Stock Comparison Tool</h1>
-        <br></br>
+        <NavigationOnDemo />
+        <div className="container" style={{ paddingTop: "110px" }}>
+          <h1>📊 BSIF Stock Comparison Tool</h1>
+          <br></br>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            fetchMetrics();
-          }}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            margin: "1rem 0",
-          }}
-        >
-          <input
-            value={ticker}
-            onChange={(e) => setTicker(e.target.value.toUpperCase())}
-            placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetchMetrics();
+            } }
             style={{
-              flex: 1,
-              padding: "1rem",
-              fontSize: "2rem",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-              outline: "none",
-              color: "black",
-            }}
-          />
-          <button
-            type="submit"
-            style={{
-              padding: "1.1rem 1.5rem",
-              fontSize: "2rem",
-              backgroundColor: "#667eea",
-              color: "#fff",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              margin: "1rem 0",
             }}
           >
-            Compare
-          </button>
-        </form>
+            <input
+              value={ticker}
+              onChange={(e) => setTicker(e.target.value.toUpperCase())}
+              placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
+              style={{
+                flex: 1,
+                padding: "1rem",
+                fontSize: "2rem",
+                border: "1px solid #ccc",
+                borderRadius: "4px",
+                outline: "none",
+                color: "black",
+              }} />
+            <button
+              type="submit"
+              style={{
+                padding: "1.1rem 1.5rem",
+                fontSize: "2rem",
+                backgroundColor: "#667eea",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
+              Compare
+            </button>
+          </form>
 
-        {showNAWarning && (
-          <div className="alert-box">
-            &#9888; It looks like we couldn't retrieve data from at least 1 stock. Please make sure all ticker symbols are correct.
-          </div>
-        )}
+          {showNAWarning && (
+            <div className="alert-box">
+              &#9888; It looks like we couldn't retrieve data from at least 1 stock. Please make sure all ticker symbols are correct.
+            </div>
+          )}
 
-        {loading && <p className="loading">Fetching data...</p>}
-        {error && <p className="error">{error}</p>}
+          {loading && <p className="loading">Fetching data...</p>}
+          {error && <p className="error">{error}</p>}
 
-        {data.length > 0 && (
-          <div className="table-container">
-            <table className="comparison-table">
-              <thead>
-                <tr>
-                  <th>Ticker</th>
-                  <th>Company</th>
-                  {metrics.map((m) => (
-                    <th key={m.key}>{m.label}</th>
+          {data.length > 0 && (
+            <div className="table-container">
+              <table className="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Company</th>
+                    {metrics.map((m) => (
+                      <th key={m.key}>{m.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.map((stock, idx) => (
+                    <tr key={idx}>
+                      <td>{stock.ticker}</td>
+                      <td>{stock.company_name}</td>
+                      {metrics.map((m) => (
+                        <td
+                          key={m.key}
+                          className={getCellColor(m.key, stock[m.key])}
+                        >
+                          {typeof stock[m.key] === "number"
+                            ? isPercentageMetric(m.key)
+                              ? (stock[m.key] * 100).toFixed(2) + "%"
+                              : m.key === "debt_equity"
+                                ? stock[m.key].toFixed(2) + "%"
+                                : stock[m.key].toFixed(2)
+                            : "N/A"}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((stock, idx) => (
-                  <tr key={idx}>
-                    <td>{stock.ticker}</td>
-                    <td>{stock.company_name}</td>
-                    {metrics.map((m) => (
-                      <td
-                        key={m.key}
-                        className={getCellColor(m.key, stock[m.key])}
-                      >
-                        {typeof stock[m.key] === "number"
-                          ? isPercentageMetric(m.key)
-                            ? (stock[m.key] * 100).toFixed(2) + "%"
-                            : m.key === "debt_equity"
-                            ? stock[m.key].toFixed(2) + "%"
-                            : stock[m.key].toFixed(2)
-                          : "N/A"}
+
+                  {/* Summary Rows */}
+                  {["avg", "min", "max", "std"].map((type) => (
+                    <tr key={type}>
+                      <td>
+                        <strong>
+                          {type === "avg"
+                            ? "Average"
+                            : type === "min"
+                              ? "Minimum"
+                              : type === "max"
+                                ? "Maximum"
+                                : "St. Dev"}
+                        </strong>
                       </td>
-                    ))}
-                  </tr>
-                ))}
+                      <td></td>
+                      {metrics.map((m) => (
+                        <td key={m.key}>{computeStats(m.key, type)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-                {/* Summary Rows */}
-                {["avg", "min", "max", "std"].map((type) => (
-                  <tr key={type}>
-                    <td>
-                      <strong>
-                        {type === "avg"
-                          ? "Average"
-                          : type === "min"
-                          ? "Minimum"
-                          : type === "max"
-                          ? "Maximum"
-                          : "St. Dev"}
-                      </strong>
-                    </td>
-                    <td></td>
-                    {metrics.map((m) => (
-                      <td key={m.key}>{computeStats(m.key, type)}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="export-buttons">
-              <button
-                className="export-button"
-                onClick={() =>
-                  (window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(
+              <div className="export-buttons">
+                <button
+                  className="export-button"
+                  onClick={() => (window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(
                     ticker
-                  )}`)
-                }
-              >
-                📥 Export CSV
-              </button>
-              <button
-                className="export-button"
-                onClick={() =>
-                  window.open(
+                  )}`)}
+                >
+                  📥 Export CSV
+                </button>
+                <button
+                  className="export-button"
+                  onClick={() => window.open(
                     `https://tickerstats-22rs.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
                       ticker
                     )}`
-                  )
-                }
-              >
-                📥 Export Excel (with formatting)
-              </button>
-            </div>
+                  )}
+                >
+                  📥 Export Excel (with formatting)
+                </button>
+              </div>
 
-            <ThresholdToggle />
-          </div>
-        )}
-      </div>
-    </>
+
+              <ThresholdToggle />
+            </div>
+          )}
+        </div>
+      </></>
   );
 };
 
