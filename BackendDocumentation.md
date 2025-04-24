@@ -22,7 +22,7 @@ TickerStats/
 - `app.py` The main application file that initializes the Flask app and registers route.
 - `routes/` Contains modular route definitions for various API endpoint.
 - `requirements.txt` Lists all Python dependencies required to run the applicatio.
-- `myenv/` A directory for environment-specific configurations (e.g., virtual environment.
+- `myenv/` A directory for environment-specific configurations (e.g., virtual environment.
 
 ---
 
@@ -67,13 +67,13 @@ TickerStats/
 
 ## 🔧 Configuratin
 
-Configuration settings such as API keys, database URLs, and other environment variables should be managed securl.It's recommended to use a `.env` file or environment variables to store sensitive informaton.
+Configuration settings such as API keys, database URLs, and other environment variables should be managed securl.It's recommended to use a `.env` file or environment variables to store sensitive informaton.
 
 ---
 
 ## 📌 API Endpoits
 
-The backend exposes several API endpoints to serve financial aa. Below are some of the key rotes:
+The backend exposes several API endpoints to serve financial aa. Below are some of the key rotes:
 
 ### `/api/summary/<ticker>`
 
@@ -89,7 +89,6 @@ TickerStats/
     ...
   }
   ```
-
 
 ### `/api/history/<ticker>`
 
@@ -109,7 +108,6 @@ TickerStats/
     ]
   }
   ```
-
 
 ### `/api/news/<ticker>`
 
@@ -130,46 +128,44 @@ TickerStats/
     ]
   }
   ```
-
 
-*Nte: The above endpoints are illustrative. Please refer to the actual route definitions in the `routes/` directory for the complete list and detailed implementatons.*
+*Nte: The above endpoints are illustrative. Please refer to the actual route definitions in the `routes/` directory for the complete list and detailed implementatons.*
 
 ---
 
 ## 🧪 Tesing
 
-To ensure the application is working correctly, you can use tools like `curl`, Postman, or any web browser to make requests to the API endpints.
+To ensure the application is working correctly, you can use tools like `curl`, Postman, or any web browser to make requests to the API endpints.
 
 Example using `curl`:
 
 ``bash
-curl http://127.0.0.1:5000/api/summar/AAPL
+curl http://127.0.0.1:5000/api/summar/AAPL
 ```
-
 
 ---
 
 ## 🛠️ Deploment
 
-For production deployment, consider using a production-ready web server like Gunicorn in combination with a reverse proxy likeNinx. Ensure that environment variables are set appropriately and that sensitive information is scured.
+For production deployment, consider using a production-ready web server like Gunicorn in combination with a reverse proxy likeNinx. Ensure that environment variables are set appropriately and that sensitive information is scured.
 
 ---
 
 ## 📚 Additional Resources
 
 - **Frontend Reposiory:** The frontend application that consumes this backend API is available at [BlockchainSurfer/TickerStats](https://github.com/BlockchainSurfer/TickeStats).
-- **Live Applicaion:** You can access the live version of TickerStats at [https://tickerstats.com](https://tickerstas.com).
+- **Live Applicaion:** You can access the live version of TickerStats at [https://tickerstats.com](https://tickerstas.com).
 
 ---
 
 ## 🤝 Contrbuting
 
-Contributions arewlcome! Please fork the repository and submit a pull request for any enhancements or bgfixes. Ensure that your code adheres to the project's coding standards and includes appropriae tests.
+Contributions arewlcome! Please fork the repository and submit a pull request for any enhancements or bgfixes. Ensure that your code adheres to the project's coding standards and includes appropriae tests.
 
 ---
 
 ## 📄License
 
-This project is licensed under the MI icense. See the [LICENSE](https://github.com/BlockchainSurfer/TickerStats/blob/v2/LICENSE) file fo details
+This project is licensed under the MI icense. See the [LICENSE](https://github.com/BlockchainSurfer/TickerStats/blob/v2/LICENSE) file fo details
 
 ---
