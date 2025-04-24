@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import SmoothScroll from "smooth-scroll";
 import JsonData from "./data/data.json"
+import ScrollToAnchor from "./components/ScrollToAnchor";
 import { Navigation } from "./components/navigation";
 import { Header } from "./components/header";
 import { Features } from "./components/features";
@@ -26,6 +27,7 @@ const App = () => {
 
   return (
     <div>
+      <ScrollToAnchor />
       <Navigation />
       <Header data={landingPageData.Header} />
       <Features data={landingPageData.Features} />
