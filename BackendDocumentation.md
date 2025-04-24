@@ -9,7 +9,7 @@ The TickerStats backend is a Python-based web application that provides financia
 
 ## 📁 Project Structure
 
-```
+
 TickerStats/
 ├── server/
 │   ├── app.py
@@ -18,7 +18,7 @@ TickerStats/
 │   │   └── [other route modules]
 │   ├── requirements.txt
 │   └── myenv/
-```
+
 
 - `app.py`: Main application file that starts the Flask app and registers routes.
 - `routes/`: Contains modular API route definitions.
