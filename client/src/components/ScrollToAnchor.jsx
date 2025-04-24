@@ -21,4 +21,4 @@ const ScrollToAnchor = () => {
 };
 
 export default ScrollToAnchor;
-// default
+// defaults
