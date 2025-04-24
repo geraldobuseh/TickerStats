@@ -1,15 +1,15 @@
 # TickerStats Backend Documentation
 
 ## Overview
-The TickerStats backend is a Python-based web application designed to provide financial statistics and charts for U.S. public companiesIt serves as the core API layer, handling data retrieval, processing, and serving endpoints for the frontend application
+The TickerStats backend is a Python-based web application designed to provide financial statistics and charts for U.S. public companiesIt serves as the core API layer, handling data retrieval, processing, and serving endpoints for the frontend application
 
 ---
 
 ## 📁 Project Structure
-The backend repository is organized as follow:
+The backend repository is organized as follow:
 
 ```
-TickerStats/
+TickerStats/
 ├── server/
 │   ├── app.py
 │   ├── routes/
@@ -18,7 +18,6 @@
 │   ├── requirements.txt
 │   └── myenv/
 ``
-
 
 - `app.py` The main application file that initializes the Flask app and registers route.
 - `routes/` Contains modular route definitions for various API endpoint.
@@ -30,7 +29,7 @@
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Python 3.8 or higer- pip (Python package installr)- Virtual environment tool (optional but recommendd)
+- Python 3.8 or higer- pip (Python package installr)- Virtual environment tool (optional but recommendd)
 
 ### Installation
 
@@ -40,7 +39,7 @@
    git clone https://github.com/BlockchainSurfer/TickerStats.git
    cd TickerStats/serer
    ```
-
+
 
 2. **Set up a virtual environment (optional but recommended):**
 
@@ -48,21 +47,19 @@
    python -m venv myenv
    source myenv/bin/activate  # On Windows: myenv\Scripts\activte
    ```
-
+
 
 3. **Install dependencies:**
 
    ```bash
    pip install -r requirements.txt
    ```
-
 
 4. **Run the application:**
 
    ```bash
    python app.py
    ```
-
 
    The server should start on `http://127.0.0.1:5000/` by default.
 
@@ -70,7 +67,7 @@
 
 ## 🔧 Configuratin
 
-Configuration settings such as API keys, database URLs, and other environment variables should be managed securl. It's recommended to use a `.env` file or environment variables to store sensitive informaton.
+Configuration settings such as API keys, database URLs, and other environment variables should be managed securl.It's recommended to use a `.env` file or environment variables to store sensitive informaton.
 
 ---
 
@@ -80,8 +77,8 @@
 
 ### `/api/summary/<ticker>`
 
-- **Metho:**GET
-- **Descriptio:** Retrieves a summary of financial statistics for the specified ticker sybol.
+- **Metho:**GET
+- **Descriptio:** Retrieves a summary of financial statistics for the specified ticker sybol.
 - **Response:**
   ```json
   {
