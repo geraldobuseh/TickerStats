@@ -1,12 +1,13 @@
-# TickerStats Backend Documentation
+```markdown
+# 📊 TickerStats Backend Documentation
 
 ## Overview
-The TickerStats backend is a Python-based web application designed to provide financial statistics and charts for U.S. public companiesIt serves as the core API layer, handling data retrieval, processing, and serving endpoints for the frontend application
+
+The TickerStats backend is a Python-based web application that provides financial statistics and charts for U.S. public companies. It acts as the API layer for the TickerStats platform, handling data retrieval, processing, and serving endpoints for the frontend.
 
 ---
 
 ## 📁 Project Structure
-The backend repository is organized as follow:
 
 ```
 TickerStats/
@@ -17,155 +18,151 @@ TickerStats/
 │   │   └── [other route modules]
 │   ├── requirements.txt
 │   └── myenv/
-``
+```
 
-- `app.py` The main application file that initializes the Flask app and registers route.
-- `routes/` Contains modular route definitions for various API endpoint.
-- `requirements.txt` Lists all Python dependencies required to run the applicatio.
-- `myenv/` A directory for environment-specific configurations (e.g., virtual environment.
+- `app.py`: Main application file that starts the Flask app and registers routes.
+- `routes/`: Contains modular API route definitions.
+- `requirements.txt`: Lists all Python dependencies.
+- `myenv/`: Optional local virtual environment (should be excluded from version control).
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Python 3.8 or higer- pip (Python package installr)- Virtual environment tool (optional but recommendd)
+
+- Python 3.8 or higher
+- `pip`
+- (Optional) Virtual environment tool (`venv`)
 
 ### Installation
 
-1. **Clone the repository:**
+1. **Clone the repository**
+```bash
+git clone https://github.com/BlockchainSurfer/TickerStats.git
+cd TickerStats/server
+```
 
-   ```bash
-   git clone https://github.com/BlockchainSurfer/TickerStats.git
-   cd TickerStats/serer
-   ```
+2. **Set up a virtual environment**
+```bash
+python -m venv myenv
+source myenv/bin/activate  # On Windows: myenv\Scripts\activate
+```
 
+3. **Install dependencies**
+```bash
+pip install -r requirements.txt
+```
 
-2. **Set up a virtual environment (optional but recommended):**
+4. **Run the application**
+```bash
+python app.py
+```
 
-   ```bash
-   python -m venv myenv
-   source myenv/bin/activate  # On Windows: myenv\Scripts\activte
-   ```
-
-
-3. **Install dependencies:**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the application:**
-
-   ```bash
-   python app.py
-   ```
-
-   The server should start on `http://127.0.0.1:5000/` by default.
+The server will start at `http://127.0.0.1:5000/` by default.
 
 ---
 
-## 🔧 Configuratin
+## 🔧 Configuration
 
-Configuration settings such as API keys, database URLs, and other environment variables should be managed securl.It's recommended to use a `.env` file or environment variables to store sensitive informaton.
+Use a `.env` file or environment variables to manage secrets like API keys and credentials. Make sure to **exclude sensitive data** from your version control system.
 
 ---
 
-## 📌 API Endpoits
+## 📌 API Endpoints
 
-The backend exposes several API endpoints to serve financial aa. Below are some of the key rotes:
+Below are some key API routes:
 
 ### `/api/summary/<ticker>`
 
-- **Metho:**GET
-- **Descriptio:** Retrieves a summary of financial statistics for the specified ticker sybol.
-- **Response:**
-  ```json
-  {
-    "ticker": "AAPL",
-    "price": 150.25,
-    "market_cap": "2.5T",
-    "pe_ratio": 28.5,
-    ...
-  }
-  ```
-
-### `/api/history/<ticker>`
-
-- **Metho:**GET
-- **Descriptio:** Provides historical price data for the specified ticker sybol.
-- **Query Parameters:**
-  - `start_date` (optionl): Start date in `YYYY-MM-DD` fomat.
-  - `end_date` (optionl): End date in `YYYY-MM-DD` fomat.
-- **Response:**
-  ```json
-  {
-    "ticker": "AAPL",
-    "history": [
-      {"date": "2025-04-20", "close": 149.00},
-      {"date": "2025-04-21", "close": 150.25},
-      ...
-    ]
-  }
-  ```
-
-### `/api/news/<ticker>`
-
-- **Metho:**GET
-- **Descriptio:** Fetches recent news articles related to the specified ticker sybol.
-- **Response:**
-  ```json
-  {
-    "ticker": "AAPL",
-    "news": [
-      {
-        "title": "Apple Releases New iPhone Model",
-        "date": "2025-04-22",
-        "source": "Reuters",
-        "url": "https://www.reuters.com/article/apple-iphone-launch-idUSKBN2C1234"
-      },
-      ...
-    ]
-  }
-  ```
-
-*Nte: The above endpoints are illustrative. Please refer to the actual route definitions in the `routes/` directory for the complete list and detailed implementatons.*
-
----
-
-## 🧪 Tesing
-
-To ensure the application is working correctly, you can use tools like `curl`, Postman, or any web browser to make requests to the API endpints.
-
-Example using `curl`:
-
-``bash
-curl http://127.0.0.1:5000/api/summar/AAPL
+- **Method:** `GET`
+- **Description:** Returns a summary of financial statistics for a given ticker.
+- **Example Response:**
+```json
+{
+  "ticker": "AAPL",
+  "price": 150.25,
+  "market_cap": "2.5T",
+  "pe_ratio": 28.5
+}
 ```
 
 ---
 
-## 🛠️ Deploment
+### `/api/history/<ticker>`
 
-For production deployment, consider using a production-ready web server like Gunicorn in combination with a reverse proxy likeNinx. Ensure that environment variables are set appropriately and that sensitive information is scured.
+- **Method:** `GET`
+- **Description:** Returns historical stock data for a given ticker.
+- **Optional Query Params:**
+  - `start_date`: `YYYY-MM-DD`
+  - `end_date`: `YYYY-MM-DD`
+- **Example Response:**
+```json
+{
+  "ticker": "AAPL",
+  "history": [
+    {"date": "2025-04-20", "close": 149.00},
+    {"date": "2025-04-21", "close": 150.25}
+  ]
+}
+```
+
+---
+
+### `/api/news/<ticker>`
+
+- **Method:** `GET`
+- **Description:** Returns latest news headlines related to the company.
+- **Example Response:**
+```json
+{
+  "ticker": "AAPL",
+  "news": [
+    {
+      "title": "Apple Releases New iPhone",
+      "date": "2025-04-22",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/article/apple-iphone-launch-idUSKBN2C1234"
+    }
+  ]
+}
+```
+
+> ⚠️ Note: These examples are illustrative. Please refer to actual code in the `routes/` directory for full route functionality.
 
 ---
 
-## 📚 Additional Resources
+## 🧪 Testing
 
-- **Frontend Reposiory:** The frontend application that consumes this backend API is available at [BlockchainSurfer/TickerStats](https://github.com/BlockchainSurfer/TickeStats).
-- **Live Applicaion:** You can access the live version of TickerStats at [https://tickerstats.com](https://tickerstas.com).
+Use Postman, curl, or a browser to test API responses:
 
----
-
-## 🤝 Contrbuting
-
-Contributions arewlcome! Please fork the repository and submit a pull request for any enhancements or bgfixes. Ensure that your code adheres to the project's coding standards and includes appropriae tests.
+```bash
+curl http://127.0.0.1:5000/api/summary/AAPL
+```
 
 ---
 
-## 📄License
+## 🛠️ Deployment
 
-This project is licensed under the MI icense. See the [LICENSE](https://github.com/BlockchainSurfer/TickerStats/blob/v2/LICENSE) file fo details
+For production, use **Gunicorn** with **Nginx** or deploy via **Docker**. Be sure to set environment variables properly and enable SSL if going public.
 
 ---
+
+## 📚 Resources
+
+- **Frontend Repo:** [TickerStats Frontend](https://github.com/BlockchainSurfer/TickerStats)
+- **Live Site:** [https://tickerstats.com](https://tickerstats.com)
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Fork the repo, make your changes, and submit a pull request.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](https://github.com/BlockchainSurfer/TickerStats/blob/v2/LICENSE) file for details.
+```
+
