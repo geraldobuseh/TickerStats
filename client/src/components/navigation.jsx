@@ -1,6 +1,11 @@
 import React from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+import "../App.css";
 
-export const Navigation = (props) => {
+
+export const Navigation = () => {
+  const { isAuthenticated, loginWithRedirect, logout, user } = useAuth0();
+
   return (
     <nav id="menu" className="navbar navbar-default navbar-fixed-top">
       <div className="container">
@@ -11,7 +16,6 @@ export const Navigation = (props) => {
             data-toggle="collapse"
             data-target="#bs-example-navbar-collapse-1"
           >
-            {" "}
             <span className="sr-only">Toggle navigation</span>{" "}
             <span className="icon-bar"></span>{" "}
             <span className="icon-bar"></span>{" "}
@@ -57,6 +61,29 @@ export const Navigation = (props) => {
                 Contact
               </a>
             </li>
+
+            {/* ✅ Auth Buttons & User Profile */}
+            {!isAuthenticated && (
+              <li>
+                <button className="btn btn-primary navbar-btn" onClick={() => loginWithRedirect()}>
+                  Sign In
+                </button>
+              </li>
+            )}
+
+            {isAuthenticated && (
+              <>
+                <li className="navbar-text">Hi, {user?.given_name || user?.name}</li>
+                <li>
+                  <button
+                    className="btn btn-danger navbar-btn"
+                    onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+                  >
+                    Sign Out
+                  </button>
+                </li>
+              </>
+            )}
           </ul>
         </div>
       </div>

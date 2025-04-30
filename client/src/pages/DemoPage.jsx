@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import "../App.css";
-import { NavigationOnDemo } from "../components/navigationOnDemo";
+import { Navigation } from "../components/navigation";
 import ThresholdToggle from "../components/threshold";
 
 const DemoPage = () => {
@@ -115,7 +115,7 @@ const DemoPage = () => {
       📄 User Manual
     </a>
     <>
-        <NavigationOnDemo />
+        <Navigation/>
         <div className="container" style={{ paddingTop: "110px" }}>
           <h1>📊 BSIF Stock Comparison Tool</h1>
           <br></br>
