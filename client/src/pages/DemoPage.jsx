@@ -89,7 +89,7 @@ const DemoPage = () => {
     setLoading(true);
     try {
       const res = await axios.get(
-        `https://tickerstats-22rs.onrender.com/api/metrics?ticker=${ticker}`
+        `https://tsbackend-4qae.onrender.com/api/metrics?ticker=${ticker}`
       );
       const fetched = res.data;
       setData(fetched);
@@ -230,7 +230,7 @@ const DemoPage = () => {
               <div className="export-buttons">
                 <button
                   className="export-button"
-                  onClick={() => (window.location.href = `https://tickerstats-22rs.onrender.com/api/export?ticker=${encodeURIComponent(
+                  onClick={() => (window.location.href = `https://tsbackend-4qae.onrender.com/api/export?ticker=${encodeURIComponent(
                     ticker
                   )}`)}
                 >
@@ -239,7 +239,7 @@ const DemoPage = () => {
                 <button
                   className="export-button"
                   onClick={() => window.open(
-                    `https://tickerstats-22rs.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
+                    `https://tsbackend-4qae.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
                       ticker
                     )}`
                   )}
