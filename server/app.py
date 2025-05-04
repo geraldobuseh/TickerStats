@@ -3,13 +3,24 @@ from flask_cors import CORS
 import yfinance as yf
 from routes.export import export_bp
 from routes.exportXl import export_xl_bp
+from dotenv import load_dotenv
+import os
+from pymongo import MongoClient
+
+load_dotenv()
+MONGODB_URI = os.getenv("MONGODB_URI")
+
+client = MongoClient(MONGODB_URI)
+db = client["tickerstats"]
+users_collection = db["users"]
+print(f"Using Mongo URI: {MONGODB_URI[:50]}...")  # near your `MongoClient(...)` line
 
 
 app = Flask(__name__)
 app.register_blueprint(export_bp)
 app.register_blueprint(export_xl_bp)
 
-CORS(app)
+CORS(app, supports_credentials=True)
 
 def get_metric(info, key, divisor=1, round_to=3):
     try:
@@ -58,6 +69,53 @@ def get_metrics():
             results.append({"ticker": ticker, "error": str(e)})
 
     return jsonify(results)
+
+@app.route('/api/save-stock', methods=['POST'])
+def save_stock():
+    data = request.get_json()
+    user_id = data.get("user_id")  # In production, extract from Auth0 token
+    stock = data.get("stock")
+
+    if not user_id or not stock:
+        return jsonify({"error": "Missing user_id or stock"}), 400
+
+    users_collection.update_one(
+        {"user_id": user_id},
+        {"$addToSet": {"favorites": stock}},  # addToSet avoids duplicates
+        upsert=True
+    )
+    return jsonify({"message": f"{stock} added to favorites."}), 200
+
+@app.route('/api/favorites', methods=['GET'])
+def get_favorites():
+    user_id = request.args.get("user_id")  # Eventually pull from Auth0 token
+
+    if not user_id:
+        return jsonify({"error": "Missing user_id"}), 400
+
+    user = users_collection.find_one({"user_id": user_id})
+    if not user:
+        return jsonify([])
+
+    return jsonify(user.get("favorites", []))
+
+@app.route('/api/favorites', methods=['DELETE'])
+def delete_favorite():
+    data = request.get_json()
+    user_id = data.get('user_id')
+    ticker = data.get('ticker')
+
+    result = users_collection.update_one(
+        {"user_id": user_id},
+        {"$pull": {"favorites": ticker}}
+    )
+
+    if result.modified_count > 0:
+        return jsonify({"message": "Deleted successfully"}), 200
+    else:
+        return jsonify({"message": "Ticker not found"}), 404
+
+
 
 
 if __name__ == '__main__':

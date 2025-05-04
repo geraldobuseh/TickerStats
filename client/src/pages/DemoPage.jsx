@@ -4,6 +4,9 @@ import axios from "axios";
 import "../App.css";
 import { Navigation } from "../components/navigation";
 import ThresholdToggle from "../components/threshold";
+import { useAuth0 } from "@auth0/auth0-react";
+import { useEffect } from "react";
+import { saveStock, fetchFavorites, deleteFavorite } from "../favorites";
 
 const DemoPage = () => {
   const [ticker, setTicker] = useState("");
@@ -11,6 +14,22 @@ const DemoPage = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showNAWarning, setShowNAWarning] = useState(false);
+  const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const [favorites, setFavorites] = useState([]);
+  const user_id = user?.sub;
+
+
+  useEffect(() => {
+    const loadFavorites = async () => {
+      if (isAuthenticated && user) {
+        const token = await getAccessTokenSilently();
+        const favs = await fetchFavorites(token, user.sub);
+        setFavorites(favs);
+      }
+    };
+    loadFavorites();
+  }, [isAuthenticated, user, getAccessTokenSilently]);
+  
 
   const metrics = [
     { key: "share_price", label: "Share Price" },
@@ -106,6 +125,20 @@ const DemoPage = () => {
     setLoading(false);
   };
 
+  const handleDelete = async (tickerToDelete) => {
+    try {
+      const token = await getAccessTokenSilently();
+      // call the helper
+      await deleteFavorite(token, user.sub, tickerToDelete);
+      // re-fetch fresh list
+      const updated = await fetchFavorites(token, user.sub);
+      setFavorites(updated);
+    } catch (err) {
+      console.error("Error deleting favorite:", err);
+    }
+  };
+  
+
   return (
     <><a
       href="/data/TickerStats_User_Manual.pdf"
@@ -119,6 +152,7 @@ const DemoPage = () => {
         <div className="container" style={{ paddingTop: "110px" }}>
           <h1>📊 BSIF Stock Comparison Tool</h1>
           <br></br>
+          
 
           <form
             onSubmit={(e) => {
@@ -161,6 +195,8 @@ const DemoPage = () => {
             </button>
           </form>
 
+          
+
           {showNAWarning && (
             <div className="alert-box">
               &#9888; It looks like we couldn't retrieve data from at least 1 stock. Please make sure all ticker symbols are correct.
@@ -180,28 +216,51 @@ const DemoPage = () => {
                     {metrics.map((m) => (
                       <th key={m.key}>{m.label}</th>
                     ))}
+                    {isAuthenticated && <th>Save</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {data.map((stock, idx) => (
                     <tr key={idx}>
-                      <td>{stock.ticker}</td>
-                      <td>{stock.company_name}</td>
-                      {metrics.map((m) => (
-                        <td
-                          key={m.key}
-                          className={getCellColor(m.key, stock[m.key])}
+                    <td>{stock.ticker}</td>
+                    <td>{stock.company_name}</td>
+                    {metrics.map((m) => (
+                      <td key={m.key} className={getCellColor(m.key, stock[m.key])}>
+                        {typeof stock[m.key] === "number"
+                          ? isPercentageMetric(m.key)
+                            ? (stock[m.key] * 100).toFixed(2) + "%"
+                            : m.key === "debt_equity"
+                              ? stock[m.key].toFixed(2) + "%"
+                              : stock[m.key].toFixed(2)
+                          : "N/A"}
+                      </td>
+                    ))}
+                    {isAuthenticated && (
+                      <td>
+                        <button
+                          onClick={async () => {
+                            const token = await getAccessTokenSilently();
+                              await saveStock(token, user.sub, stock.ticker);
+                              const updated = await fetchFavorites(token, user.sub);
+                              setFavorites(updated);   
+                              
+                              alert(`${stock.ticker} saved to favorites!`);
+                          }}
+                          style={{
+                            padding: "0.3rem 0.5rem",
+                            fontSize: "1.2rem",
+                            backgroundColor: "#4CAF50",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "4px",
+                            cursor: "pointer",
+                          }}
                         >
-                          {typeof stock[m.key] === "number"
-                            ? isPercentageMetric(m.key)
-                              ? (stock[m.key] * 100).toFixed(2) + "%"
-                              : m.key === "debt_equity"
-                                ? stock[m.key].toFixed(2) + "%"
-                                : stock[m.key].toFixed(2)
-                            : "N/A"}
-                        </td>
-                      ))}
-                    </tr>
+                          ⭐ SAVE
+                        </button>
+                      </td>
+                    )}
+                  </tr>                  
                   ))}
 
                   {/* Summary Rows */}
@@ -222,6 +281,9 @@ const DemoPage = () => {
                       {metrics.map((m) => (
                         <td key={m.key}>{computeStats(m.key, type)}</td>
                       ))}
+                      {isAuthenticated && (
+                        <td></td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -247,11 +309,51 @@ const DemoPage = () => {
                   📥 Export Excel (with formatting)
                 </button>
               </div>
+                
+               
+                
+
+                
+              
 
 
               <ThresholdToggle />
             </div>
           )}
+          {isAuthenticated && favorites.length > 0 && (
+          <div style={{ textAlign: 'center', marginTop: '50px', }}>
+            <h2 style={{ color: 'white' }}>Your Favorite Stocks</h2>
+            <ol style={{ listStylePosition: 'inside', color: 'white', padding: 0 }}>
+              {favorites.map((fav, i) => (
+                <li
+                  key={i}
+                  style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px' }}
+                >
+                  <span>{fav}</span>
+                  <button
+                    onClick={() => {
+                      if (window.confirm('Are you sure you want to delete this stock?')) {
+                        handleDelete(fav);
+                      }
+                    }}
+                    style={{
+                      width: '100px',
+                      backgroundColor: '#667eea',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      padding: '0.5rem'
+                    }}
+                  >
+                    DELETE ❌
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
         </div>
       </></>
   );
