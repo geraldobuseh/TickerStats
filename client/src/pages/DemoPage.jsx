@@ -7,6 +7,8 @@ import ThresholdToggle from "../components/threshold";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect } from "react";
 import { saveStock, fetchFavorites, deleteFavorite } from "../favorites";
+import { cleanTickers } from "../cleanTickers";
+
 
 const DemoPage = () => {
   const [ticker, setTicker] = useState("");
@@ -29,7 +31,17 @@ const DemoPage = () => {
     };
     loadFavorites();
   }, [isAuthenticated, user, getAccessTokenSilently]);
-  
+
+  const handleAutoClean = async () => {
+    try {
+      const cleaned = await cleanTickers(ticker);
+      // ensure we strip any extra quotes/newlines:
+      setTicker(cleaned.replace(/["'\n]/g, ""));
+    } catch (e) {
+      console.error("Auto-clean failed:", e);
+      setError("Couldn’t auto-clean tickers.");
+    }
+  };  
 
   const metrics = [
     { key: "share_price", label: "Share Price" },
@@ -150,7 +162,7 @@ const DemoPage = () => {
     <>
         <Navigation/>
         <div className="container" style={{ paddingTop: "110px" }}>
-          <h1>📊 BSIF Stock Comparison Tool</h1>
+          <h1>📊 Stock Comparison Tool</h1>
           <br></br>
           
 
@@ -179,6 +191,21 @@ const DemoPage = () => {
                 outline: "none",
                 color: "black",
               }} />
+              <button
+              type="button"
+              onClick={handleAutoClean}
+              style={{
+                padding: "1.1rem 1.5rem",
+                fontSize: "2rem",
+                backgroundColor: "#667eea",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+              }}
+            >
+              Auto Clean
+            </button>
             <button
               type="submit"
               style={{
