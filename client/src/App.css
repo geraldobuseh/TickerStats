@@ -1,3 +1,13 @@
+:root {
+  --purple-light: #667eea;
+  --purple-dark:  #556cd6;
+  --gray-light:   #f4f6fa;
+  --gray-lighter:#fafbfc;
+  --gray-border:  #e1e4ea;
+  --text-body:    #333;
+  --text-muted:   #666;
+}
+
 .App {
   text-align: center;
 }
@@ -175,5 +185,96 @@
 .download-manual-btn:active {
   background-color: #4454b3;
   color: white;
+}
+
+/* 1) Stop the container from scrolling itself */
+.table-container {
+  /* remove overflow-x:auto if present */
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* 2) New scroll-wrapper around just the table */
+.table-wrapper {
+  overflow-x: auto;
+  /* only round the top corners here */
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+/* 3) (Optional) style that scrollbar to be smaller/tighter under the table */
+.table-wrapper::-webkit-scrollbar {
+  height: 8px;
+  background-color: #e0e3ff;
+}
+.table-wrapper::-webkit-scrollbar-thumb {
+  background-color: #8d80ff;
+  border-radius: 5px;
+}
+
+
+/* Base table reset + font */
+.comparison-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 1.5rem;
+  background-color: #ffffff;
+}
+
+/* Header styling */
+.comparison-table thead th {
+  position: sticky;
+  top: 0;
+  background-color: #667eea;
+  color: #fff;
+  padding: 12px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  border-bottom: 2px solid rgba(255,255,255,0.3);
+}
+
+/* Body cells */
+.comparison-table tbody td {
+  padding: 12px 16px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid #ececec;
+  color: #333;
+}
+
+/* Zebra striping */
+.comparison-table tbody tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+/* Hover state */
+.comparison-table tbody tr:hover {
+  background-color: #f1f5f9;
+}
+
+/* Summary rows styling */
+.comparison-table tbody tr:last-of-type td {
+  border-bottom: none;
+}
+.comparison-table tbody tr:nth-last-child(-n+4) td { /* last 4 summary rows */
+  font-style: italic;
+  background-color: #fcfcfd;
+}
+
+/* Success / fail cells, softened */
+.green-cell {
+  background-color: #d1fae5 !important;
+  color: #065f46 !important;
+  font-weight: 600;
+}
+
+.red-cell {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  font-weight: 600;
 }
 

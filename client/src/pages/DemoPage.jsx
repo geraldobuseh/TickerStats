@@ -246,6 +246,7 @@ const DemoPage = () => {
 
         {data.length > 0 && (
           <div className="table-container">
+            <div className="table-wrapper">
             <table className="comparison-table">
               <thead>
                 <tr>
@@ -313,8 +314,8 @@ const DemoPage = () => {
                 ))}
 
                 {/* Summary Rows */}
-                {["avg", "min", "max", "std"].map((type) => (
-                  <tr key={type}>
+                  {["avg", "min", "max", "std"].map((type) => (
+                    <tr key={type} className="summary-row">
                     <td>
                       <strong>
                         {type === "avg"
@@ -335,6 +336,7 @@ const DemoPage = () => {
                 ))}
               </tbody>
             </table>
+            </div>
 
             <div className="export-buttons">
               <button
