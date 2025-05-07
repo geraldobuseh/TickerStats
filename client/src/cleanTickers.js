@@ -17,6 +17,7 @@ export async function cleanTickers(rawInput) {
     `TASK: Return ONLY a list of valid US stock ticker symbols, ` +
     `uppercase, comma‑separated, wrapped in parentheses.\n` +
     `If a name can’t be mapped with high confidence, omit it.\n` +
+    `If a ticker is already valid, give back the exact same ticker.\n` +
     `Do not add explanations, line breaks or extra text.`;
 
   // Few‑shot examples make the mapping far more reliable
@@ -24,6 +25,8 @@ export async function cleanTickers(rawInput) {
     ["Tesla, microsoft", "TSLA, MSFT"],
     ["apple  alphabet inc,  amazon", "AAPL, GOOGL, AMZN"],
     ["Nvidia corp,Meta platforms", "NVDA, META"],
+    ["AAPL, MSFT", "AAPL, MSFT"],
+    ["hersheys chocolate, FACEBOOK", "HSY, META"],
   ];
 
   const messages = [

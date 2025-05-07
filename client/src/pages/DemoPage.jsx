@@ -1,14 +1,12 @@
 // src/pages/DemoPage.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "../App.css";
 import { Navigation } from "../components/navigation";
 import ThresholdToggle from "../components/threshold";
 import { useAuth0 } from "@auth0/auth0-react";
-import { useEffect } from "react";
 import { saveStock, fetchFavorites, deleteFavorite } from "../favorites";
 import { cleanTickers } from "../cleanTickers";
-
 
 const DemoPage = () => {
   const [ticker, setTicker] = useState("");
@@ -16,10 +14,11 @@ const DemoPage = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showNAWarning, setShowNAWarning] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
   const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [favorites, setFavorites] = useState([]);
   const user_id = user?.sub;
-
 
   useEffect(() => {
     const loadFavorites = async () => {
@@ -33,15 +32,32 @@ const DemoPage = () => {
   }, [isAuthenticated, user, getAccessTokenSilently]);
 
   const handleAutoClean = async () => {
+    if (cooldown > 0) {
+      alert(`Please wait ${cooldown} second${cooldown !== 1 ? "s" : ""} until auto cleaning again`);
+      return;
+    }
+
+    // start 3-second cooldown
+    setCooldown(3);
+    const timer = setInterval(() => {
+      setCooldown(prev => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
     try {
       const cleaned = await cleanTickers(ticker);
-      // ensure we strip any extra quotes/newlines:
       setTicker(cleaned.replace(/["'\n]/g, ""));
+      setError("");
     } catch (e) {
       console.error("Auto-clean failed:", e);
       setError("Couldn’t auto-clean tickers.");
     }
-  };  
+  };
 
   const metrics = [
     { key: "share_price", label: "Share Price" },
@@ -140,125 +156,123 @@ const DemoPage = () => {
   const handleDelete = async (tickerToDelete) => {
     try {
       const token = await getAccessTokenSilently();
-      // call the helper
       await deleteFavorite(token, user.sub, tickerToDelete);
-      // re-fetch fresh list
       const updated = await fetchFavorites(token, user.sub);
       setFavorites(updated);
     } catch (err) {
       console.error("Error deleting favorite:", err);
     }
   };
-  
 
   return (
-    <><a
-      href="/data/TickerStats_User_Manual.pdf"
-      className="download-manual-btn"
-      download
-    >
-      📄 User Manual
-    </a>
     <>
-        <Navigation/>
-        <div className="container" style={{ paddingTop: "110px" }}>
-          <h1>📊 Stock Comparison Tool</h1>
-          <br></br>
-          
+      <a
+        href="/data/TickerStats_User_Manual.pdf"
+        className="download-manual-btn"
+        download
+      >
+        📄 User Manual
+      </a>
+      <Navigation />
+      <div className="container" style={{ paddingTop: "110px" }}>
+        <h1>📊 Stock Comparison Tool</h1>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              fetchMetrics();
-            } }
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            fetchMetrics();
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            margin: "1rem 0",
+          }}
+        >
+          <input
+            value={ticker}
+            onChange={(e) => setTicker(e.target.value.toUpperCase())}
+            placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              margin: "1rem 0",
+              flex: 1,
+              padding: "1rem",
+              fontSize: "2rem",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+              outline: "none",
+              color: "black",
+            }}
+          />
+          <button
+            type="button"
+            onClick={handleAutoClean}
+            style={{
+              padding: "1.1rem 1.5rem",
+              fontSize: "2rem",
+              backgroundColor: "#667eea",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
             }}
           >
-            <input
-              value={ticker}
-              onChange={(e) => setTicker(e.target.value.toUpperCase())}
-              placeholder="Enter tickers (e.g., AAPL, MSFT, TSLA)"
-              style={{
-                flex: 1,
-                padding: "1rem",
-                fontSize: "2rem",
-                border: "1px solid #ccc",
-                borderRadius: "4px",
-                outline: "none",
-                color: "black",
-              }} />
-              <button
-              type="button"
-              onClick={handleAutoClean}
-              style={{
-                padding: "1.1rem 1.5rem",
-                fontSize: "2rem",
-                backgroundColor: "#667eea",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
-              Auto Clean
-            </button>
-            <button
-              type="submit"
-              style={{
-                padding: "1.1rem 1.5rem",
-                fontSize: "2rem",
-                backgroundColor: "#667eea",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
-              Compare
-            </button>
-          </form>
+            {cooldown > 0 ? `Auto Clean (${cooldown}s)` : "Auto Clean"}
+          </button>
+          <button
+            type="submit"
+            style={{
+              padding: "1.1rem 1.5rem",
+              fontSize: "2rem",
+              backgroundColor: "#667eea",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Compare
+          </button>
+        </form>
 
-          
+        {showNAWarning && (
+          <div className="alert-box">
+            &#9888; It looks like we couldn't retrieve data from at least 1 stock.
+            Please make sure all ticker symbols are correct.
+          </div>
+        )}
 
-          {showNAWarning && (
-            <div className="alert-box">
-              &#9888; It looks like we couldn't retrieve data from at least 1 stock. Please make sure all ticker symbols are correct.
-            </div>
-          )}
+        {loading && <p className="loading">Fetching data...</p>}
+        {error && <p className="error">{error}</p>}
 
-          {loading && <p className="loading">Fetching data...</p>}
-          {error && <p className="error">{error}</p>}
-
-          {data.length > 0 && (
-            <div className="table-container">
-              <table className="comparison-table">
-                <thead>
-                  <tr>
-                    <th>Ticker</th>
-                    <th>Company</th>
-                    {metrics.map((m) => (
-                      <th key={m.key}>{m.label}</th>
-                    ))}
-                    {isAuthenticated && <th>Save</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.map((stock, idx) => (
-                    <tr key={idx}>
+        {data.length > 0 && (
+          <div className="table-container">
+            <table className="comparison-table">
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Company</th>
+                  {metrics.map((m) => (
+                    <th key={m.key}>{m.label}</th>
+                  ))}
+                  {isAuthenticated && <th>Save</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((stock, idx) => (
+                  <tr key={idx}>
                     <td>{stock.ticker}</td>
                     <td>{stock.company_name}</td>
                     {metrics.map((m) => (
-                      <td key={m.key} className={getCellColor(m.key, stock[m.key])}>
+                      <td
+                        key={m.key}
+                        className={getCellColor(m.key, stock[m.key])}
+                      >
                         {typeof stock[m.key] === "number"
                           ? isPercentageMetric(m.key)
                             ? (stock[m.key] * 100).toFixed(2) + "%"
                             : m.key === "debt_equity"
-                              ? stock[m.key].toFixed(2) + "%"
-                              : stock[m.key].toFixed(2)
+                            ? stock[m.key].toFixed(2) + "%"
+                            : stock[m.key].toFixed(2)
                           : "N/A"}
                       </td>
                     ))}
@@ -267,11 +281,19 @@ const DemoPage = () => {
                         <button
                           onClick={async () => {
                             const token = await getAccessTokenSilently();
-                              await saveStock(token, user.sub, stock.ticker);
-                              const updated = await fetchFavorites(token, user.sub);
-                              setFavorites(updated);   
-                              
-                              alert(`${stock.ticker} saved to favorites!`);
+                            await saveStock(
+                              token,
+                              user.sub,
+                              stock.ticker
+                            );
+                            const updated = await fetchFavorites(
+                              token,
+                              user.sub
+                            );
+                            setFavorites(updated);
+                            alert(
+                              `${stock.ticker} saved to favorites!`
+                            );
                           }}
                           style={{
                             padding: "0.3rem 0.5rem",
@@ -287,90 +309,102 @@ const DemoPage = () => {
                         </button>
                       </td>
                     )}
-                  </tr>                  
-                  ))}
+                  </tr>
+                ))}
 
-                  {/* Summary Rows */}
-                  {["avg", "min", "max", "std"].map((type) => (
-                    <tr key={type}>
-                      <td>
-                        <strong>
-                          {type === "avg"
-                            ? "Average"
-                            : type === "min"
-                              ? "Minimum"
-                              : type === "max"
-                                ? "Maximum"
-                                : "St. Dev"}
-                        </strong>
-                      </td>
-                      <td></td>
-                      {metrics.map((m) => (
-                        <td key={m.key}>{computeStats(m.key, type)}</td>
-                      ))}
-                      {isAuthenticated && (
-                        <td></td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                {/* Summary Rows */}
+                {["avg", "min", "max", "std"].map((type) => (
+                  <tr key={type}>
+                    <td>
+                      <strong>
+                        {type === "avg"
+                          ? "Average"
+                          : type === "min"
+                          ? "Minimum"
+                          : type === "max"
+                          ? "Maximum"
+                          : "St. Dev"}
+                      </strong>
+                    </td>
+                    <td></td>
+                    {metrics.map((m) => (
+                      <td key={m.key}>{computeStats(m.key, type)}</td>
+                    ))}
+                    {isAuthenticated && <td></td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-              <div className="export-buttons">
-                <button
-                  className="export-button"
-                  onClick={() => (window.location.href = `https://tsbackend-4qae.onrender.com/api/export?ticker=${encodeURIComponent(
+            <div className="export-buttons">
+              <button
+                className="export-button"
+                onClick={() =>
+                  (window.location.href = `https://tsbackend-4qae.onrender.com/api/export?ticker=${encodeURIComponent(
                     ticker
-                  )}`)}
-                >
-                  📥 Export CSV
-                </button>
-                <button
-                  className="export-button"
-                  onClick={() => window.open(
+                  )}`)
+                }
+              >
+                📥 Export CSV
+              </button>
+              <button
+                className="export-button"
+                onClick={() =>
+                  window.open(
                     `https://tsbackend-4qae.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
                       ticker
                     )}`
-                  )}
-                >
-                  📥 Export Excel (with formatting)
-                </button>
-              </div>
-                
-               
-                
-
-                
-              
-
-
-              <ThresholdToggle />
+                  )
+                }
+              >
+                📥 Export Excel (with formatting)
+              </button>
             </div>
-          )}
-          {isAuthenticated && favorites.length > 0 && (
-          <div style={{ textAlign: 'center', marginTop: '50px', }}>
-            <h2 style={{ color: 'white' }}>Your Favorite Stocks</h2>
-            <ol style={{ listStylePosition: 'inside', color: 'white', padding: 0 }}>
+
+            <ThresholdToggle />
+          </div>
+        )}
+
+        {isAuthenticated && favorites.length > 0 && (
+          <div style={{ textAlign: "center", marginTop: "50px" }}>
+            <h2 style={{ color: "white" }}>Your Favorite Stocks</h2>
+            <ol
+              style={{
+                listStylePosition: "inside",
+                color: "white",
+                padding: 0,
+              }}
+            >
               {favorites.map((fav, i) => (
                 <li
                   key={i}
-                  style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px' }}
+                  style={{
+                    marginBottom: "1rem",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: "20px",
+                  }}
                 >
                   <span>{fav}</span>
                   <button
                     onClick={() => {
-                      if (window.confirm('Are you sure you want to delete this stock?')) {
+                      if (
+                        window.confirm(
+                          "Are you sure you want to delete this stock?"
+                        )
+                      ) {
                         handleDelete(fav);
                       }
                     }}
                     style={{
-                      width: '100px',
-                      backgroundColor: '#667eea',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      padding: '0.5rem'
+                      width: "100px",
+                      backgroundColor: "#667eea",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: "pointer",
+                      padding: "0.5rem",
                     }}
                   >
                     DELETE ❌
@@ -380,9 +414,8 @@ const DemoPage = () => {
             </ol>
           </div>
         )}
-
-        </div>
-      </></>
+      </div>
+    </>
   );
 };
 
