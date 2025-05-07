@@ -4,4 +4,6 @@ flask-cors
 pandas
 openpyxl
 numpy
+python-dotenv  
+pymongo
 gunicorn
