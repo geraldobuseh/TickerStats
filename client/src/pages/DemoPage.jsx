@@ -7,6 +7,7 @@ import ThresholdToggle from "../components/threshold";
 import { useAuth0 } from "@auth0/auth0-react";
 import { saveStock, fetchFavorites, deleteFavorite } from "../favorites";
 import { cleanTickers } from "../cleanTickers";
+import { Link } from 'react-router-dom';
 
 const DemoPage = () => {
   const [ticker, setTicker] = useState("");
@@ -136,7 +137,7 @@ const DemoPage = () => {
     setLoading(true);
     try {
       const res = await axios.get(
-        `https://tsbackend-4qae.onrender.com/api/metrics?ticker=${ticker}`
+        `http://127.0.0.1:5000/api/metrics?ticker=${ticker}`
       );
       const fetched = res.data;
       setData(fetched);
@@ -173,9 +174,16 @@ const DemoPage = () => {
       >
         📄 User Manual
       </a>
+
+      <Link
+    to="/new-members-course"
+    className="download-manual-btn new-members-btn"
+  >
+    🎓 New Members Course
+  </Link>
       <Navigation />
       <div className="container" style={{ paddingTop: "110px" }}>
-        <h1>📊 Stock Comparison Tool</h1>
+        <h1> Stock Comparison Tool</h1>
 
         <form
           onSubmit={(e) => {
@@ -342,7 +350,7 @@ const DemoPage = () => {
               <button
                 className="export-button"
                 onClick={() =>
-                  (window.location.href = `https://tsbackend-4qae.onrender.com/api/export?ticker=${encodeURIComponent(
+                  (window.location.href = `http://127.0.0.1:5000/api/export?ticker=${encodeURIComponent(
                     ticker
                   )}`)
                 }
@@ -353,7 +361,7 @@ const DemoPage = () => {
                 className="export-button"
                 onClick={() =>
                   window.open(
-                    `https://tsbackend-4qae.onrender.com/api/export-xlsx?ticker=${encodeURIComponent(
+                    `http://127.0.0.1:5000/api/export-xlsx?ticker=${encodeURIComponent(
                       ticker
                     )}`
                   )
